@@ -2334,10 +2334,16 @@ def create_app():
                             audio_transcribe_btn = gr.Button("Audio Transcribe")
                         
             with gr.TabItem("Image", id=2):
+                
+                
                 with gr.Row(visible=False) as row_image_out:
                     image_output = gr.Image(value=f'{IMAGE_DEFAULT}', label="Image", show_label=False)
+                
+                
                 with gr.Row(visible=True) as row_image_prompt:
                     image_prompt = gr.Textbox(placeholder=f'Two dragons fighting in space', value=f'Two dragons fighting in space', label="Prompt", show_label=True, visible=True, lines=2)
+                
+                
                 with gr.Row() as row_image_generate:
                     image_generate_btn = gr.Button("Image generate")
                 
@@ -2351,28 +2357,28 @@ def create_app():
                                             
             with gr.TabItem("Video", id=3):
 
-
-
-
-
-                with gr.Row(visible=True) as row_video_out:
+                with gr.Row(visible=False) as row_video_out:
                     video_output = gr.Video(value=f'{VIDEO_DEFAULT}', label="Video", show_label=False)
                     video_output_path = gr.Textbox(visible=False)
 
 
                 with gr.Row(visible=True) as row_video_prompt:
                     video_input_toggle=gr.Radio(["prompt", "upload"], value="prompt", label="Select input", info="Generate a new image from a prompt or upload an existing one")
-                with gr.Row(visible=True) as row_video_image_out:
+                
+                
+                with gr.Row(visible=False) as row_video_image_out:
                     video_image_output = gr.Image(value=f'{IMAGE_DEFAULT}', label="Image", show_label=False, type="filepath")
                     video_image_output_path = gr.Textbox(visible=False)
-                with gr.Row(visible=True) as row_video_input:
+                
+                
+                ith gr.Row(visible=False) as row_video_input:
                     video_input_prompt = gr.Textbox(placeholder=f'Two dragons fighting in space', value=f'Two dragons fighting in space', label="Text prompt", show_label=True, visible=True, lines=2)
 
                     video_input_upload = gr.Image(label="Image prompt", type="filepath", visible=False)
 
 
                 with gr.Row() as row_video_input_path:
-                    video_input_path = gr.Textbox(visible=True)
+                    video_input_path = gr.Textbox(visible=False)
 
                 with gr.Row() as row_video_generate:
                     btn_video_generate = gr.Button("Video generate")
@@ -2487,6 +2493,10 @@ def create_app():
         # )
 
         btn_video_generate.click(
+            lambda: gr.update(visible=True), 
+            None, 
+            row_video_image_out
+        ).then(
             get_video_image_path,
             video_image_output,
             video_image_output_path
@@ -2495,13 +2505,18 @@ def create_app():
             [video_input_toggle,video_input_prompt,video_input_upload,video_image_model,video_image_device,video_image_compute_type],
             [video_image_output,video_image_output_path]
         ).then(
-            video_generate,
-            [video_image_output_path,video_input_prompt,video_model,video_device,video_compute_type,video_variant,video_decode_chunk_size,video_motion_bucket_id,video_noise_aug_strength,video_fps],
-            [video_output,video_output_path]
+            lambda: gr.update(visible=False), 
+            None, 
+            row_video_image_out
+       
         ).then(
             lambda: gr.update(visible=True), 
             None, 
             row_video_out
+        ).then(
+            video_generate,
+            [video_image_output_path,video_input_prompt,video_model,video_device,video_compute_type,video_variant,video_decode_chunk_size,video_motion_bucket_id,video_noise_aug_strength,video_fps],
+            [video_output,video_output_path]
         )
 
         # aaaa

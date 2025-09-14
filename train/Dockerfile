@@ -19,5 +19,5 @@ COPY . .
 # Expose port
 EXPOSE 1378
 
-# Run the application
-CMD ["python", "app.py"]
+# Run the application with uvicorn instead of python for better production performance
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "1378", "--reload"]
